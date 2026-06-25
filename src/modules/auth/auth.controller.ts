@@ -8,10 +8,11 @@ const authService = new AuthService();
 const sendTokenResponse = (result: any, statusCode: number, res: Response) => {
   const { user, token } = result;
 
-  const cookieOptions = {
+  const cookieOptions: any = {
     expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
   };
 
   res.status(statusCode).cookie('token', token, cookieOptions).json({
@@ -35,6 +36,8 @@ export class AuthController {
     res.cookie('token', 'loggedout', {
       expires: new Date(Date.now() + 10 * 1000),
       httpOnly: true,
+      secure: env.NODE_ENV === 'production',
+      sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     });
     res.status(200).json({ status: 'success' });
   });
